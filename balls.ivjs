@@ -1,0 +1,276 @@
+,body;
+
+$content:
+    <h1/
+        Danmaku Ball Battle
+    >
+    <.controls/
+        <button#restart-btn/
+            Restart
+        >
+        <button#pause-btn/
+            Pause
+        >
+    >
+    <.arena-wrap/
+        <canvas#arena width="560" height="560"/>
+
+        <.hp-row/
+            <.hp-box/
+                <.hp-label style="color: var(--color-a)"/
+                    Ball A
+                >
+                <.hp-track/
+                    <.hp-fill.a#hp-a/>
+                >
+            >
+            <.hp-box.right/
+                <.hp-label style="color: var(--color-b)"/
+                    Ball B
+                >
+                <.hp-track/
+                    <.hp-fill.b#hp-b/>
+                >
+            >
+        >
+        <.winner-overlay#winner-overlay/
+            <.winner-text#winner-text/>
+        >
+    >
+;
+
+body.innerHTML = content;
+=ARENA_SIZE:100.0;
+=BALL_RADIUS:4.0;
+=BULLET_RADIUS:1.2;
+=MAX_HP:100;
+=DT:1.0;
+=COLORS:{ A: "#e74c3c", B: "#3498db" };
+&classes.js;
+
+>spiralPattern(ball, frame, bulletsOut);
+    ball.cooldown -= 1;
+
+    ?(ball.cooldown <= 0 && ball.alive);
+        ball.cooldown = 4;
+        =angle:frame * 0.35;
+        =speed:1.6;
+        bulletsOut.push(new Bullet(ball.x, ball.y, speed * Math.cos(angle) + ball.vx, speed * Math.sin(angle) + ball.vy, ball.name, 6, ball.color));
+    ;
+;
+
+>radialBurstPattern(ball, frame, bulletsOut);
+    ball.cooldown -= 1;
+
+    ?ball.cooldown <= 0 && ball.alive;
+        ball.cooldown = 45;
+        =n:16;
+        =speed:1.3;
+        =offset:frame * 0.05;
+        =i:0;
+
+        [i < n;
+            =angle:offset + 2 * Math.PI * i / n;
+            bulletsOut.push(new Bullet(ball.x, ball.y, speed * Math.cos(angle) + ball.vx, speed * Math.sin(angle) + ball.vy, ball.name, 4, ball.color));
+            i++;
+        ;
+    ;
+;
+
+=ballA;
+=ballB;
+=balls;
+=bullets;
+=frame;
+=winner;
+
+>reset();
+    ballA = new Ball("A", 25, 25, 0.9, 1.1, spiralPattern);
+    ballB = new Ball("B", 75, 75, -1.0, -0.8, radialBurstPattern);
+    balls = { A: ballA, B: ballB }
+    bullets = [];
+    frame = 0;
+    winner = null;
+;
+
+>circlesCollide(x1, y1, r1, x2, y2, r2);
+    =dx:x1 - x2;
+    =dy:y1 - y2;
+    <dx * dx + dy * dy <= (r1 + r2) * (r1 + r2);
+;
+
+>simulateStep();
+    {
+        =ballsArray:Object.values(balls);
+        =i:0;
+
+        [i < ballsArray.length;
+            =b:ballsArray[i];
+            b.stepPhysics();
+            i++;
+        ;
+    }
+
+    ?(ballA.alive && ballB.alive && circlesCollide(ballA.x, ballA.y, BALL_RADIUS, ballB.x, ballB.y, BALL_RADIUS));
+        \[ballA.vx, ballB.vx] = [ballB.vx, ballA.vx];
+        \[ballA.vy, ballB.vy] = [ballB.vy, ballA.vy];
+        =dx:ballA.x - ballB.x;
+        =dy:ballA.y - ballB.y;
+        =dist:Math.max(Math.sqrt(dx * dx + dy * dy), 1e-6);
+        =overlap:2 * BALL_RADIUS - dist;
+
+        ?(overlap > 0);
+            =push:overlap / 2 + 0.1;
+            ballA.x += dx / dist * push;
+            ballA.y += dy / dist * push;
+            ballB.x -= dx / dist * push;
+            ballB.y -= dy / dist * push;
+        ;
+    ;
+
+    =newBullets:[];
+
+    {
+        =ballsArray:Object.values(balls);
+        =i:0;
+
+        [i < ballsArray.length;
+            =b:ballsArray[i];
+            b.pattern(b, frame, newBullets);
+            i++;
+        ;
+    }
+
+    bullets.push(...newBullets);
+
+    {
+        =i:0;
+
+        [i < bullets.length;
+            =blt:bullets[i];
+            blt.step();
+            
+            ?(blt.x - BULLET_RADIUS < 0 || blt.x + BULLET_RADIUS > ARENA_SIZE || blt.y - BULLET_RADIUS < 0 || blt.y + BULLET_RADIUS > ARENA_SIZE);
+                blt.hitWall = true;
+            ;
+
+            i++;
+        ;
+    }
+
+    =remaining:[];
+
+    {
+        =i:0;
+
+        [i < bullets.length;
+            =blt:bullets[i];
+            =target:blt.owner === "A" ? ballB : ballA;
+            =hit:false;
+
+            ?(target.alive && circlesCollide(blt.x, blt.y, BULLET_RADIUS, target.x, target.y, BALL_RADIUS));
+                target.takeDamage(blt.damage);
+                hit = true;
+            ;
+
+            ?(!hit && !blt.hitWall && blt.alive());
+                remaining.push(blt);
+            ;
+
+            i++;
+        ;
+    }
+
+    bullets = remaining;
+
+    ?(!winner);
+        ?(!ballA.alive);
+            winner = { name: "B", frame }
+        :(!ballB.alive);
+            winner = { name: "A", frame }
+        ;
+    ;
+
+    frame++;
+;
+
+,canvas:"#arena";
+=ctx:canvas.getContext("2d");
+=scale:canvas.width / ARENA_SIZE;
+
+,hpA:"#hp-a";
+,hpB:"#hp-b";
+,winnerOverlay:"#winner-overlay";
+,winnerText:"#winner-text";
+
+>draw();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    {
+        =i:0;
+
+        [i < bullets.length;
+            =blt:bullets[i];
+            ctx.beginPath();
+            ctx.arc(blt.x * scale, blt.y * scale, BULLET_RADIUS * scale, 0, Math.PI * 2);
+            ctx.fillStyle = blt.color;
+            ctx.fill();
+            i++;
+        ;
+    }
+
+    {
+        =ballsArray:Object.values(balls);
+        =i:0;
+
+        [i < ballsArray.length;
+            =b:ballsArray[i];
+            ctx.globalAlpha = b.alive ? 1 : 0.15;
+            ctx.beginPath();
+            ctx.arc(b.x * scale, b.y * scale, BALL_RADIUS * scale, 0, Math.PI * 2);
+            ctx.fillStyle = b.color;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+            i++;
+        ;
+    }
+
+    hpA.style.width = ballA.hp + "%";
+    hpB.style.width = ballB.hp + "%";
+
+    ?(winner);
+        winnerText.textContent = `Ball ${winner.name} wins!`;
+        winnerOverlay.classList.add("show");
+    :;
+        winnerOverlay.classList.remove("show");
+    ;
+;
+
+=paused:false;
+=rafId:null;
+
+>tick();
+    ?(!paused);
+        simulateStep();
+    ;
+
+    draw();
+    rafId = requestAnimationFrame(tick);
+;
+
+,pauseBtn:"#pause-btn";
+,restartBtn:"#restart-btn";
+
+pauseBtn.onclick = () => {
+    paused = !paused;
+    pauseBtn.textContent = paused ? "Resume" : "Pause";
+}
+
+restartBtn.onclick = () => {
+    reset();
+    paused = false;
+    pauseBtn.textContent = "Pause";
+}
+
+reset();
+tick();
