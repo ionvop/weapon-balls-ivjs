@@ -1,0 +1,756 @@
+<?php
+
+if (php_sapi_name() != "cli") {
+    echo "This script must be run from the command line.";
+    exit;
+}
+
+function transpile(string $source): string {
+    $i = 0;
+    $output = "";
+
+    while ($i < strlen($source)) {
+        $char = substr($source, $i, 1);
+
+        if (in_array($char, [" ", "\r", "\n", "\t"])) {
+            $i++;
+            continue;
+        } else if ($char == ".") {
+            $temp = "";
+            $i++;
+
+            while ($i < strlen($source)) {
+                $char = substr($source, $i, 1);
+
+                if ($char == ";") {
+                    $output .= "console.log(" . trim($temp) . ");\n";
+                    break;
+                } else if ($char == "\"") {
+                    $temp .= $char;
+                    $i++;
+
+                    while ($i < strlen($source)) {
+                        $char = substr($source, $i, 1);
+
+                        if ($char == "\"") {
+                            $temp .= $char;
+                            break;
+                        } else if ($char == "\\") {
+                            $temp .= $char;
+                            $i++;
+                            $char = substr($source, $i, 1);
+                            $temp .= $char;
+                        } else {
+                            $temp .= $char;
+                        }
+
+                        $i++;
+                    }
+                } else {
+                    $temp .= $char;
+                }
+
+                $i++;
+            }
+        } else if ($char == ",") {
+            $temp = "";
+            $i++;
+
+            while ($i < strlen($source)) {
+                $char = substr($source, $i, 1);
+
+                if ($char == ";") {
+                    $output .= "const " . trim($temp) . " = document.getElementById(\"" . trim($temp) . "\");\n";
+                    break;
+                } else if ($char == "\"") {
+                    $temp .= $char;
+                    $i++;
+
+                    while ($i < strlen($source)) {
+                        $char = substr($source, $i, 1);
+
+                        if ($char == "\"") {
+                            $temp .= $char;
+                            break;
+                        } else if ($char == "\\") {
+                            $temp .= $char;
+                            $i++;
+                            $char = substr($source, $i, 1);
+                            $temp .= $char;
+                        } else {
+                            $temp .= $char;
+                        }
+
+                        $i++;
+                    }
+                } else if ($char == ":") {
+                    $temp2 = "";
+                    $i++;
+
+                    while ($i < strlen($source)) {
+                        $char = substr($source, $i, 1);
+
+                        if ($char == ";") {
+                            $output .= "const " . trim($temp) . " = document.querySelector(" . trim($temp2) . ");\n";
+                            break 2;
+                        } else if ($char == "\"") {
+                            $temp2 .= $char;
+                            $i++;
+
+                            while ($i < strlen($source)) {
+                                $char = substr($source, $i, 1);
+
+                                if ($char == "\"") {
+                                    $temp2 .= $char;
+                                    break;
+                                } else if ($char == "\\") {
+                                    $temp2 .= $char;
+                                    $i++;
+                                    $char = substr($source, $i, 1);
+                                    $temp2 .= $char;
+                                } else {
+                                    $temp2 .= $char;
+                                }
+
+                                $i++;
+                            }
+                        } else {
+                            $temp2 .= $char;
+                        }
+
+                        $i++;
+                    }
+                } else {
+                    $temp .= $char;
+                }
+
+                $i++;
+            }
+        } else if ($char == "?") {
+            $temp = "";
+            $i++;
+
+            while ($i < strlen($source)) {
+                $char = substr($source, $i, 1);
+
+                if ($char == ";") {
+                    $output .= "if (" . trim($temp) . ") {\n";
+                    break;
+                } else if ($char == "\"") {
+                    $temp .= $char;
+                    $i++;
+
+                    while ($i < strlen($source)) {
+                        $char = substr($source, $i, 1);
+
+                        if ($char == "\"") {
+                            $temp .= $char;
+                            break;
+                        } else if ($char == "\\") {
+                            $temp .= $char;
+                            $i++;
+                            $char = substr($source, $i, 1);
+                            $temp .= $char;
+                        } else {
+                            $temp .= $char;
+                        }
+
+                        $i++;
+                    }
+                } else {
+                    $temp .= $char;
+                }
+
+                $i++;
+            }
+        } else if ($char == ":") {
+            $temp = "";
+            $i++;
+
+            while ($i < strlen($source)) {
+                $char = substr($source, $i, 1);
+
+                if ($char == ";") {
+                    if ($temp == "") {
+                        $output .= "} else {\n";
+                    } else {
+                        $output .= "} else if (" . trim($temp) . ") {\n";
+                    }
+
+                    break;
+                } else if ($char == "\"") {
+                    $temp .= $char;
+                    $i++;
+
+                    while ($i < strlen($source)) {
+                        $char = substr($source, $i, 1);
+
+                        if ($char == "\"") {
+                            $temp .= $char;
+                            break;
+                        } else if ($char == "\\") {
+                            $temp .= $char;
+                            $i++;
+                            $char = substr($source, $i, 1);
+                            $temp .= $char;
+                        } else {
+                            $temp .= $char;
+                        }
+
+                        $i++;
+                    }
+                } else {
+                    $temp .= $char;
+                }
+
+                $i++;
+            }
+        } else if ($char == ";") {
+            $output .= "}\n";
+        } else if ($char == "[") {
+            $temp = "";
+            $i++;
+
+            while ($i < strlen($source)) {
+                $char = substr($source, $i, 1);
+
+                if ($char == ";") {
+                    if ($temp == "") {
+                        $output .= "while (true) {\n";
+                    } else {
+                        $output .= "while (" . trim($temp) . ") {\n";
+                    }
+
+                    break;
+                } else if ($char == "\"") {
+                    $temp .= $char;
+                    $i++;
+
+                    while ($i < strlen($source)) {
+                        $char = substr($source, $i, 1);
+
+                        if ($char == "\"") {
+                            $temp .= $char;
+                            break;
+                        } else if ($char == "\\") {
+                            $temp .= $char;
+                            $i++;
+                            $char = substr($source, $i, 1);
+                            $temp .= $char;
+                        } else {
+                            $temp .= $char;
+                        }
+
+                        $i++;
+                    }
+                } else {
+                    $temp .= $char;
+                }
+
+                $i++;
+            }
+        } else if ($char == "]") {
+            if (substr($source, $i + 1, 1) == ";") {
+                $output .= "break;\n";
+                $i++;
+            } else {
+                $output .= "continue;\n";
+            }
+        } else if ($char == ">") {
+            $temp = "";
+            $i++;
+
+            while ($i < strlen($source)) {
+                $char = substr($source, $i, 1);
+
+                if ($char == ";") {
+                    $output .= "function " . trim($temp) . " {\n";
+                    break;
+                } else if ($char == "\"") {
+                    $temp .= $char;
+                    $i++;
+
+                    while ($i < strlen($source)) {
+                        $char = substr($source, $i, 1);
+
+                        if ($char == "\"") {
+                            $temp .= $char;
+                            break;
+                        } else if ($char == "\\") {
+                            $temp .= $char;
+                            $i++;
+                            $char = substr($source, $i, 1);
+                            $temp .= $char;
+                        } else {
+                            $temp .= $char;
+                        }
+
+                        $i++;
+                    }
+                } else {
+                    $temp .= $char;
+                }
+
+                $i++;
+            }
+        } else if ($char == "^") {
+            $temp = "";
+            $i++;
+
+            while ($i < strlen($source)) {
+                $char = substr($source, $i, 1);
+
+                if ($char == ";") {
+                    $output .= "async function " . trim($temp) . " {\n";
+                    break;
+                } else if ($char == "\"") {
+                    $temp .= $char;
+                    $i++;
+
+                    while ($i < strlen($source)) {
+                        $char = substr($source, $i, 1);
+
+                        if ($char == "\"") {
+                            $temp .= $char;
+                            break;
+                        } else if ($char == "\\") {
+                            $temp .= $char;
+                            $i++;
+                            $char = substr($source, $i, 1);
+                            $temp .= $char;
+                        } else {
+                            $temp .= $char;
+                        }
+
+                        $i++;
+                    }
+                } else {
+                    $temp .= $char;
+                }
+
+                $i++;
+            }
+        } else if ($char == "<") {
+            $temp = "";
+            $i++;
+
+            while ($i < strlen($source)) {
+                $char = substr($source, $i, 1);
+
+                if ($char == ";") {
+                    $output .= "return " . trim($temp) . ";\n";
+                    break;
+                } else if ($char == "\"") {
+                    $temp .= $char;
+                    $i++;
+
+                    while ($i < strlen($source)) {
+                        $char = substr($source, $i, 1);
+
+                        if ($char == "\"") {
+                            $temp .= $char;
+                            break;
+                        } else if ($char == "\\") {
+                            $temp .= $char;
+                            $i++;
+                            $char = substr($source, $i, 1);
+                            $temp .= $char;
+                        } else {
+                            $temp .= $char;
+                        }
+
+                        $i++;
+                    }
+                } else {
+                    $temp .= $char;
+                }
+
+                $i++;
+            }
+        } else if ($char == "=") {
+            $temp = "";
+            $i++;
+
+            while ($i < strlen($source)) {
+                $char = substr($source, $i, 1);
+
+                if ($char == ";") {
+                    $output .= "let " . trim($temp) . ";\n";
+                    break;
+                } else if ($char == "\"") {
+                    $temp .= $char;
+                    $i++;
+
+                    while ($i < strlen($source)) {
+                        $char = substr($source, $i, 1);
+
+                        if ($char == "\"") {
+                            $temp .= $char;
+                            break;
+                        } else if ($char == "\\") {
+                            $temp .= $char;
+                            $i++;
+                            $char = substr($source, $i, 1);
+                            $temp .= $char;
+                        } else {
+                            $temp .= $char;
+                        }
+
+                        $i++;
+                    }
+                } else if ($char == ":") {
+                    $temp2 = "";
+                    $i++;
+
+                    while ($i < strlen($source)) {
+                        $char = substr($source, $i, 1);
+
+                        if ($char == ";") {
+                            $output .= "let " . trim($temp) . " = " . trim($temp2) . ";\n";
+                            break 2;
+                        } else if ($char == "\"") {
+                            $temp2 .= $char;
+                            $i++;
+
+                            while ($i < strlen($source)) {
+                                $char = substr($source, $i, 1);
+
+                                if ($char == "\"") {
+                                    $temp2 .= $char;
+                                    break;
+                                } else if ($char == "\\") {
+                                    $temp2 .= $char;
+                                    $i++;
+                                    $char = substr($source, $i, 1);
+                                    $temp2 .= $char;
+                                } else {
+                                    $temp2 .= $char;
+                                }
+
+                                $i++;
+                            }
+                        } else {
+                            $temp2 .= $char;
+                        }
+
+                        $i++;
+                    }
+                } else {
+                    $temp .= $char;
+                }
+
+                $i++;
+            }
+        } else if ($char == "\$") {
+            $temp = "";
+            $i++;
+
+            while ($i < strlen($source)) {
+                $char = substr($source, $i, 1);
+
+                if ($char == ":") {
+                    $temp2 = "";
+                    $i++;
+
+                    while ($i < strlen($source)) {
+                        $char = substr($source, $i, 1);
+
+                        if ($char == ";") {
+                            $output .= "let " . trim($temp) . " = `" . transpileIvml(trim($temp2)) . "`;\n";
+                            break 2;
+                        } else if ($char == "\\") {
+                            $i++;
+                            $char = substr($source, $i, 1);
+                            $temp2 .= $char;
+                        } else {
+                            $temp2 .= $char;
+                        }
+
+                        $i++;
+                    }
+                } else {
+                    $temp .= $char;
+                }
+
+                $i++;
+            }
+        } else if (in_array($char, ["{", "}"])) {
+            $output .= $char . "\n";
+        } else if ($char == "@") {
+            $temp = "";
+            $i++;
+
+            while ($i < strlen($source)) {
+                $char = substr($source, $i, 1);
+
+                if ($char == ";") {
+                    $output .= transpile(file_get_contents(trim($temp))) . "\n";
+                    break;
+                } else {
+                    $temp .= $char;
+                }
+
+                $i++;
+            }
+        } else if ($char == "&") {
+            $temp = "";
+            $i++;
+
+            while ($i < strlen($source)) {
+                $char = substr($source, $i, 1);
+
+                if ($char == ";") {
+                    $output .= file_get_contents(trim($temp)) . "\n";
+                    break;
+                } else {
+                    $temp .= $char;
+                }
+
+                $i++;
+            }
+        } else if ($char == "\\") {
+            $temp = "";
+            $i++;
+
+            while ($i < strlen($source)) {
+                $char = substr($source, $i, 1);
+
+                if (in_array($char, ["{", "}", ";"])) {
+                    $output .= trim($temp) . $char . "\n";
+                    break;
+                } else if ($char == "\"") {
+                    $temp .= $char;
+                    $i++;
+
+                    while ($i < strlen($source)) {
+                        $char = substr($source, $i, 1);
+
+                        if ($char == "\"") {
+                            $temp .= $char;
+                            break;
+                        } else if ($char == "\\") {
+                            $temp .= $char;
+                            $i++;
+                            $char = substr($source, $i, 1);
+                            $temp .= $char;
+                        } else {
+                            $temp .= $char;
+                        }
+
+                        $i++;
+                    }
+                } else {
+                    $temp .= $char;
+                }
+
+                $i++;
+            }
+        } else {
+            $temp = "";
+
+            while ($i < strlen($source)) {
+                $char = substr($source, $i, 1);
+
+                if (in_array($char, ["{", "}", ";"])) {
+                    $output .= trim($temp) . $char . "\n";
+                    break;
+                } else if ($char == "\"") {
+                    $temp .= $char;
+                    $i++;
+
+                    while ($i < strlen($source)) {
+                        $char = substr($source, $i, 1);
+
+                        if ($char == "\"") {
+                            $temp .= $char;
+                            break;
+                        } else if ($char == "\\") {
+                            $temp .= $char;
+                            $i++;
+                            $char = substr($source, $i, 1);
+                            $temp .= $char;
+                        } else {
+                            $temp .= $char;
+                        }
+
+                        $i++;
+                    }
+                } else {
+                    $temp .= $char;
+                }
+
+                $i++;
+            }
+        }
+
+        $i++;
+    }
+
+    return $output;
+}
+
+function transpileIvml(string $data): string {
+    $stack = [];
+    $context = "content";
+    $i = 0;
+    $output = "";
+
+    while ($i < strlen($data)) {
+        $char = $data[$i];
+
+        if ($context == "content") {
+            if ($char == "<") {
+                $i++;
+                $tag = "";
+    
+                while ($i < strlen($data)) {
+                    $char = $data[$i];
+    
+                    if (in_array($char, [" ", ".", "#", "/"])) {
+                        break;
+                    }
+    
+                    $tag .= $char;
+                    $i++;
+                }
+    
+                if ($tag == "") {
+                    $tag = "div";
+                }
+
+                $stack[] = $tag;
+                $output .= "<{$tag} ";
+    
+                if ($char == " ") {
+                    $context = "attributes";
+                } else if ($char == ".") {
+                    $context = "class";
+                } else if ($char == "#") {
+                    $context = "id";
+                } else if ($char == "/") {
+                    $output .= ">";
+                }
+            } else if ($char == ">") {
+                $tag = array_pop($stack);
+                $output .= "</{$tag}>";
+            } else if ($char == "\\") {
+                $i++;
+                $output .= $data[$i];
+            } else {
+                $output .= $char;
+            }
+        } else if ($context == "attributes") {
+            $attributes = "";
+
+            while ($i < strlen($data)) {
+                $char = $data[$i];
+
+                if ($char == "\"") {
+                    $attributes .= $char;
+                    $i++;
+
+                    while ($i < strlen($data)) {
+                        $char = $data[$i];
+
+                        if ($char == "\"") {
+                            break;
+                        }
+
+                        $attributes .= $char;
+                        $i++;
+                    }
+                } else if ($char == "/") {
+                    break;
+                }
+
+                $attributes .= $char;
+                $i++;
+            }
+
+            $context = "content";
+            $output .= "{$attributes}>";
+        } else if ($context == "class") {
+            $class = "";
+
+            while ($i < strlen($data)) {
+                $char = $data[$i];
+
+                if (in_array($char, [" ", "#", "/"])) {
+                    break;
+                }
+
+                $class .= $char;
+                $i++;
+            }
+
+            $class = str_replace(".", " ", $class);
+            $output .= "class=\"{$class}\" ";
+            
+            if ($char == " ") {
+                $context = "attributes";
+            } else if ($char == "#") {
+                $context = "id";
+            } else if ($char == "/") {
+                $output .= ">";
+                $context = "content";
+            }
+        } else if ($context == "id") {
+            $id = "";
+
+            while ($i < strlen($data)) {
+                $char = $data[$i];
+
+                if (in_array($char, [" ", "/"])) {
+                    break;
+                }
+
+                $id .= $char;
+                $i++;
+            }
+
+            $output .= "id=\"{$id}\" ";
+
+            if ($char == " ") {
+                $context = "attributes";
+            } else if ($char == "/") {
+                $output .= ">";
+                $context = "content";
+            }
+        }
+
+        $i++;
+    }
+
+    return $output;
+}
+
+$script = transpile(file_get_contents($argv[1]));
+$style = "";
+
+if (isset($argv[2])) {
+    $style = <<<HTML
+        <link rel="stylesheet" href="{$argv[2]}">
+    HTML;
+}
+
+$content = <<<HTML
+    <html>
+        <head>
+            {$style}
+            <meta viewport="width=device-width, initial-scale=1.0">
+        </head>
+        <body>
+            <div id="body"></div>
+            <script>
+                (() => {
+                    "use strict";
+                    $script
+                })();
+            </script>
+        </body>
+    </html>
+HTML;
+
+file_put_contents("index.html", $content);
+shell_exec("start \"\" http://localhost:8000");
+shell_exec("php -S localhost:8000");
