@@ -9,7 +9,7 @@ $content:
             Restart
         >
         <button#pause-btn/
-            Pause
+            Play
         >
     >
     <.arena-wrap/
@@ -268,8 +268,8 @@ pauseBtn.onclick = () => {
 
 restartBtn.onclick = () => {
     reset();
-    paused = false;
-    pauseBtn.textContent = "Pause";
+    paused = true;
+    pauseBtn.textContent = "Play";
 }
 
 reset();
