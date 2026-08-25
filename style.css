@@ -1,0 +1,146 @@
+:root {
+    --bg: #111318;
+    --panel: #1b1f27;
+    --border: #444;
+    --text: #eee;
+    --color-a: #e74c3c;
+    --color-b: #3498db;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+h1 {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: 0.5px;
+}
+
+.arena-wrap {
+    position: relative;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--bg);
+}
+
+canvas {
+    display: block;
+    width: 560px;
+    height: 560px;
+}
+
+/* HP bars */
+.hp-row {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    pointer-events: none;
+}
+
+.hp-box {
+    flex: 1;
+    max-width: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.hp-box.right {
+    align-items: flex-end;
+}
+
+.hp-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.hp-track {
+    width: 100%;
+    height: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.hp-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 6px;
+    transition: width 0.15s linear;
+}
+
+.hp-fill.a {
+    background: var(--color-a);
+}
+
+.hp-fill.b {
+    background: var(--color-b);
+}
+
+/* Controls */
+.controls {
+    display: flex;
+    gap: 12px;
+}
+
+button {
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.05s;
+}
+
+button:hover {
+    background: #262c38;
+}
+
+button:active {
+    transform: translateY(1px);
+}
+
+/* Winner overlay */
+.winner-overlay {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 10;
+}
+
+.winner-overlay.show {
+    display: flex;
+}
+
+.winner-text {
+    font-size: 34px;
+    font-weight: 800;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+}
