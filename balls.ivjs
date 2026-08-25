@@ -52,10 +52,10 @@ body.innerHTML = content;
     ball.cooldown -= 1;
 
     ?(ball.cooldown <= 0 && ball.alive);
-        ball.cooldown = 4;
+        ball.cooldown = 2;
         =angle:frame * 0.35;
-        =speed:1.6;
-        bulletsOut.push(new Bullet(ball.x, ball.y, speed * Math.cos(angle) + ball.vx, speed * Math.sin(angle) + ball.vy, ball.name, 6, ball.color));
+        =speed:1.3;
+        bulletsOut.push(new Bullet(ball.x, ball.y, speed * Math.cos(angle) + ball.vx, speed * Math.sin(angle) + ball.vy, ball.name, 2, ball.color));
     ;
 ;
 
@@ -63,7 +63,7 @@ body.innerHTML = content;
     ball.cooldown -= 1;
 
     ?ball.cooldown <= 0 && ball.alive;
-        ball.cooldown = 45;
+        ball.cooldown = 50;
         =n:16;
         =speed:1.3;
         =offset:frame * 0.05;
