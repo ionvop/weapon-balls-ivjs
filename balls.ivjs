@@ -246,7 +246,7 @@ body.innerHTML = content;
     ;
 ;
 
-=paused:false;
+=paused:true;
 =rafId:null;
 
 >tick();
